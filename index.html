@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💝</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Helvetica Neue',Arial,sans-serif;background:linear-gradient(135deg,#ffd6e7,#ffefef);height:100vh;overflow:hidden;position:relative}
+        .popup{position:fixed;background:rgba(255,255,255,0.95);padding:15px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(255,105,180,0.25);text-align:center;max-width:220px;z-index:1000;animation:popIn 0.3s ease-out;border:2px solid #ff69b4;cursor:pointer;transition:all 0.3s;backdrop-filter:blur(3px)}
+        .popup:hover{transform:scale(1.05)}
+        @keyframes popIn{0%{transform:scale(0.8);opacity:0}100%{transform:scale(1);opacity:1}}
+        .popup p{font-size:1rem;color:#d23669;line-height:1.4;margin:0;font-weight:500}
+        .heart-rain{position:absolute;font-size:1.5rem;opacity:0.4;z-index:0;animation:float 6s linear infinite;pointer-events:none}
+        @keyframes float{0%{transform:translateY(-50px) rotate(0deg);opacity:0}10%{opacity:0.6}90%{opacity:0.6}100%{transform:translateY(100vh) rotate(360deg);opacity:0}}
+        .final-message{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(45deg,#ff9ec0,#ffd1dc);padding:30px 40px;border-radius:20px;box-shadow:0 15px 40px rgba(255,105,180,0.4);text-align:center;z-index:2000;animation:finalPop 0.8s ease-out;border:3px solid #ff69b4;color:#c71585}
+        @keyframes finalPop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+        .final-message h1{font-size:2rem;margin-bottom:12px}
+        .final-message p{font-size:1.1rem;line-height:1.5;margin:8px 0}
+    </style>
+</head>
+<body>
+    <script>
+        const careMessages = [
+            "你笑起来的样子真的特别好看 🌸",
+            "今天有好好照顾自己吗？ 💕",
+            "你在我心里永远是最特别的存在 ✨",
+            "无论什么时候，你都是那么迷人 🌹",
+            "好想给你一个温暖的拥抱呀 🤗",
+            "你的善良让世界更美好 🌟",
+            "要记得按时吃饭，别让我担心 🍛",
+            "你值得所有的温柔与美好 💝",
+            "今天也要开开心心的 😊",
+            "你的存在就是最美的风景 🎀",
+            "累了就休息，别太勉强 🌙",
+            "你是我见过最可爱的女孩子 💫",
+            "要记得多喝水哦 💧",
+            "你的笑容能治愈一切 🌈",
+            "在我眼里，你永远闪闪发光 ⭐",
+            "要好好爱自己，就像我爱你一样 ❤️",
+            "今天有没有想我呀？我很想你 💌",
+            "你温柔的样子真的很让人心动 🦋",
+            "记得早点休息，别熬夜太晚 🌜",
+            "你的一切都让我觉得如此美好 🎇",
+            "要对自己好一点，你值得 💖",
+            "你的每个小表情都那么可爱 🥰",
+            "天气变化记得添减衣服哦 👗",
+            "你让平凡的日子变得特别 🌻",
+            "要记得，我一直都在你身边 💞",
+            "你的快乐就是我最大的幸福 🎉",
+            "今天也要做最真实的自己 🌟",
+            "你是我生命中最美好的惊喜 🎁",
+            "要好好照顾自己，别让我心疼 🥺",
+            "你的声音是最好听的音乐 🎵"
+        ];
+
+        let popupCount = 0;
+        const startTime = Date.now();
+        const duration = 8000;
+        const interval = 120;
+        let usedMessages = new Set();
+
+        function createHeartRain() {
+            const hearts = ['💖', '💗', '💓', '💞', '💕', '💘'];
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-rain';
+                heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                document.body.appendChild(heart);
+            }
+        }
+
+        function getRandomPosition() {
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const margin = 40;
+            const maxX = screenWidth - 240;
+            const maxY = screenHeight - 150;
+            const x = Math.max(margin, Math.min(maxX, Math.random() * maxX));
+            const y = Math.max(margin, Math.min(maxY, Math.random() * maxY));
+            return { x, y };
+        }
+
+        function getUniqueMessage() {
+            if (usedMessages.size >= careMessages.length) {
+                usedMessages.clear();
+            }
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * careMessages.length);
+            } while (usedMessages.has(randomIndex));
+            usedMessages.add(randomIndex);
+            return careMessages[randomIndex];
+        }
+
+        function showPopup() {
+            if (Date.now() - startTime >= duration) {
+                showFinalMessage();
+                return;
+            }
+            
+            const message = getUniqueMessage();
+            const position = getRandomPosition();
+            
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+            popup.style.left = position.x + 'px';
+            popup.style.top = position.y + 'px';
+            popup.innerHTML = `<p>${message}</p>`;
+            
+            document.body.appendChild(popup);
+            popupCount++;
+            
+            popup.addEventListener('click', function() {
+                popup.style.transform = 'scale(0)';
+                popup.style.opacity = '0';
+                setTimeout(() => {
+                    popup.remove();
+                }, 300);
+            });
+            
+            setTimeout(showPopup, interval);
+        }
+
+        function showFinalMessage() {
+            const finalMsg = document.createElement('div');
+            finalMsg.className = 'final-message';
+            finalMsg.innerHTML = `
+                <h1>💝</h1>
+                <p>希望你喜欢（bushi）</p>
+            `;
+            document.body.appendChild(finalMsg);
+            
+            finalMsg.addEventListener('click', function() {
+                finalMsg.style.transform = 'translate(-50%, -50%) scale(0)';
+                finalMsg.style.opacity = '0';
+                setTimeout(() => {
+                    finalMsg.remove();
+                }, 500);
+            });
+        }
+
+        window.addEventListener('load', function() {
+            createHeartRain();
+            showPopup();
+        });
+    </script>
+</body>
+</html>
